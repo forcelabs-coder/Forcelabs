@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForceLabs</title>
+<style>
+:root{--bg:#020617;--bg2:#0f172a;--pr:#00e5ff;--sc:#8b5cf6;--tx:#e5e7eb;--mu:#94a3b8;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+body{background:radial-gradient(circle at top,#0f172a,#020617);color:var(--tx);min-height:100vh;}
+nav{display:flex;align-items:center;padding:13px 18px;background:rgba(2,6,23,0.88);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(0,229,255,0.1);gap:10px;}
+.hbr{font-size:23px;cursor:pointer;color:var(--mu);margin-right:4px;flex-shrink:0;}
+.nlogo{display:flex;align-items:center;gap:8px;flex:1;}
+.nlogo img{width:36px;height:36px;border-radius:50%;object-fit:cover;}
+.nlogo span{font-weight:bold;font-size:1.1rem;background:linear-gradient(90deg,#00e5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;}
+.ntag{font-size:0.62rem;color:var(--mu);background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.ovl{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:150;backdrop-filter:blur(2px);}
+.ovl.on{display:block;}
+.sbar{position:fixed;left:-255px;top:0;width:245px;height:100%;background:#050d1f;border-right:1px solid rgba(0,229,255,0.12);padding:22px 18px;display:flex;flex-direction:column;gap:5px;transition:0.3s;z-index:200;overflow-y:auto;}
+.sbar.on{left:0;}
+.sbar-hd{display:flex;align-items:center;gap:9px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(0,229,255,0.1);}
+.sbar-hd img{width:34px;height:34px;border-radius:50%;object-fit:cover;}
+.sbar-hd span{font-weight:bold;font-size:0.95rem;background:linear-gradient(90deg,#00e5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.xbtn{cursor:pointer;font-size:1rem;color:var(--mu);position:absolute;top:14px;right:14px;}
+.sbar a{color:var(--mu);text-decoration:none;font-size:0.88rem;cursor:pointer;padding:8px 12px;border-radius:8px;transition:all 0.2s;display:flex;align-items:center;gap:9px;}
+.sbar a:hover{color:var(--pr);background:rgba(0,229,255,0.06);}
+.scta{margin-top:auto;padding-top:14px;border-top:1px solid rgba(0,229,255,0.1);}
+.scta a{background:linear-gradient(90deg,var(--pr),var(--sc))!important;color:#000!important;font-weight:bold;justify-content:center;border-radius:8px;}
+.tog{display:flex;justify-content:center;padding:9px 18px;background:rgba(2,6,23,0.6);border-bottom:1px solid rgba(0,229,255,0.08);gap:8px;position:sticky;top:62px;z-index:90;backdrop-filter:blur(10px);}
+.tb{padding:7px 20px;border-radius:30px;border:1px solid rgba(0,229,255,0.2);background:transparent;color:var(--mu);font-size:0.8rem;cursor:pointer;transition:all 0.25s;font-weight:600;}
+.tb.on{background:linear-gradient(90deg,var(--pr),var(--sc));color:#000;border-color:transparent;}
+.svc{display:none;}.svc.on{display:block;}
+.pg{display:none;}.pg.on{display:block;}
+sec{display:block;padding:55px 18px;text-align:center;max-width:900px;margin:0 auto;}
+h1{font-size:1.85rem;margin-bottom:11px;line-height:1.3;}
+h2{font-size:1.4rem;margin-bottom:9px;}
+p{color:var(--mu);line-height:1.7;}
+.gt{background:linear-gradient(90deg,#00e5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.btn{margin-top:18px;padding:11px 26px;border:none;background:linear-gradient(90deg,var(--pr),var(--sc));color:#000;border-radius:8px;cursor:pointer;font-size:0.93rem;font-weight:bold;transition:opacity 0.2s;display:inline-block;text-decoration:none;}
+.btn:hover{opacity:0.82;}
+.bto{background:transparent!important;border:1px solid var(--pr);color:var(--pr)!important;font-weight:normal;}
+.stag{display:inline-block;font-size:0.68rem;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);color:var(--pr);padding:3px 11px;border-radius:20px;margin-bottom:13px;letter-spacing:0.06em;text-transform:uppercase;}
+.divv{height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.2),transparent);margin:0 auto;}
+.srow{display:flex;justify-content:center;gap:36px;margin:26px 0;flex-wrap:wrap;}
+.st{text-align:center;}
+.sn{font-size:1.9rem;font-weight:bold;background:linear-gradient(90deg,#00e5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sl{font-size:0.73rem;color:var(--mu);margin-top:2px;}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:22px;text-align:left;}
+.fc{background:var(--bg2);border:1px solid rgba(0,229,255,0.1);border-radius:12px;padding:18px;transition:border-color 0.2s,transform 0.2s;}
+.fc:hover{border-color:rgba(0,229,255,0.35);transform:translateY(-2px);}
+.fi{font-size:1.5rem;margin-bottom:9px;}
+.fc h3{font-size:0.95rem;margin-bottom:5px;color:var(--tx);}
+.fc p{font-size:0.8rem;}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px;margin-top:22px;text-align:left;}
+.cd{background:var(--bg2);padding:20px;border-radius:12px;border:1px solid rgba(139,92,246,0.15);transition:border-color 0.2s,transform 0.2s;}
+.cd:hover{border-color:rgba(0,229,255,0.3);transform:translateY(-2px);}
+.cd h3{margin-bottom:7px;color:var(--pr);font-size:0.95rem;}
+.cd p{font-size:0.82rem;}
+.tg{display:inline-block;font-size:0.65rem;background:rgba(0,229,255,0.1);color:var(--pr);padding:2px 7px;border-radius:20px;margin-bottom:9px;}
+.ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-top:22px;}
+.sp{background:var(--bg2);border:1px solid rgba(139,92,246,0.15);border-radius:12px;padding:18px;text-align:left;}
+.sn2{font-size:1.9rem;font-weight:bold;color:rgba(0,229,255,0.15);line-height:1;margin-bottom:7px;}
+.sp h3{font-size:0.92rem;margin-bottom:5px;}
+.sp p{font-size:0.8rem;}
+.shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:18px;margin-top:26px;text-align:left;}
+.sc2{background:var(--bg2);border:1px solid rgba(139,92,246,0.15);border-radius:14px;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+.sc2:hover{transform:translateY(-4px);border-color:rgba(0,229,255,0.35);}
+.sb{height:95px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;}
+.si{padding:16px;}
+.si h3{font-size:0.95rem;margin-bottom:5px;color:var(--tx);}
+.si p{font-size:0.8rem;margin-bottom:11px;}
+.stgs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.sg{font-size:0.62rem;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);color:var(--pr);padding:2px 7px;border-radius:20px;}
+.pgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:15px;margin-top:22px;}
+.pc{background:var(--bg2);border:1px solid rgba(139,92,246,0.15);border-radius:14px;padding:22px 18px;text-align:left;transition:transform 0.2s;}
+.pc:hover{transform:translateY(-3px);}
+.pc.ft{border-color:rgba(0,229,255,0.4);background:rgba(0,229,255,0.04);}
+.pp{font-size:0.72rem;color:var(--mu);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:5px;}
+.pr2{font-size:2.1rem;font-weight:bold;background:linear-gradient(90deg,#00e5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1;}
+.pd{font-size:0.72rem;color:var(--mu);margin-bottom:14px;}
+.pf{list-style:none;margin-bottom:16px;display:flex;flex-direction:column;gap:6px;}
+.pf li{font-size:0.8rem;color:var(--mu);display:flex;align-items:flex-start;gap:7px;}
+.pf li::before{content:"\2713";color:var(--pr);font-weight:bold;flex-shrink:0;}
+.pbtn{display:block;text-align:center;padding:9px;border-radius:8px;border:1px solid var(--pr);color:var(--pr);font-size:0.82rem;cursor:pointer;transition:all 0.2s;background:transparent;width:100%;}
+.pbtn:hover,.pc.ft .pbtn{background:linear-gradient(90deg,var(--pr),var(--sc));color:#000;border-color:transparent;}
+.bdg{display:inline-block;font-size:0.62rem;font-weight:bold;background:linear-gradient(90deg,var(--pr),var(--sc));color:#000;padding:2px 9px;border-radius:20px;margin-bottom:9px;}
+.ci{display:flex;flex-direction:column;gap:13px;max-width:480px;margin:22px auto 0;}
+.cx{display:flex;align-items:center;gap:13px;background:var(--bg2);border:1px solid rgba(0,229,255,0.1);border-radius:12px;padding:14px 16px;}
+.ck{font-size:0.68rem;color:var(--mu);margin-bottom:2px;}
+.cv a{color:var(--pr);text-decoration:none;font-size:0.88rem;}
+.cv a:hover{text-decoration:underline;}
+.cv{font-size:0.88rem;}
+.ew{max-width:540px;margin:0 auto;text-align:left;}
+.es{background:var(--bg2);border:1px solid rgba(0,229,255,0.2);border-radius:12px;padding:18px 20px;margin-bottom:18px;}
+.es p{font-size:0.8rem;color:var(--mu);margin-bottom:3px;}
+.es strong{color:var(--pr);font-size:0.92rem;word-break:break-all;}
+.et{background:var(--bg2);border:1px solid rgba(139,92,246,0.2);border-radius:12px;padding:20px;font-size:0.85rem;line-height:1.9;white-space:pre-wrap;color:var(--tx);margin-bottom:18px;}
+.cb{display:block;width:100%;padding:11px;background:linear-gradient(90deg,var(--pr),var(--sc));color:#000;font-weight:bold;border:none;border-radius:8px;cursor:pointer;font-size:0.88rem;transition:opacity 0.2s;}
+.cb:hover{opacity:0.85;}
+.mb{display:block;width:100%;padding:11px;background:transparent;color:var(--pr);font-weight:bold;border:1px solid var(--pr);border-radius:8px;font-size:0.88rem;margin-top:9px;text-decoration:none;text-align:center;}
+.mb:hover{background:rgba(0,229,255,0.08);}
+.rsum{display:flex;align-items:center;gap:26px;background:var(--bg2);border:1px solid rgba(0,229,255,0.12);border-radius:14px;padding:22px 26px;margin:26px auto;flex-wrap:wrap;justify-content:center;text-align:left;max-width:900px;}
+.rscore{font-size:3.8rem;font-weight:900;background:linear-gradient(90deg,#00e5ff,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+.rstar{font-size:1.2rem;letter-spacing:2px;}
+.rbars{display:flex;flex-direction:column;gap:5px;flex:1;min-width:170px;}
+.rb{display:flex;align-items:center;gap:7px;font-size:0.72rem;color:var(--mu);}
+.rbt{flex:1;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
+.rbf{height:100%;background:linear-gradient(90deg,#00e5ff,#8b5cf6);border-radius:3px;}
+.rgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px;margin-top:8px;text-align:left;max-width:900px;margin-left:auto;margin-right:auto;padding:0 18px;}
+.rc{background:var(--bg2);border:1px solid rgba(139,92,246,0.15);border-radius:14px;padding:20px;transition:border-color 0.2s,transform 0.2s;}
+.rc:hover{border-color:rgba(0,229,255,0.3);transform:translateY(-2px);}
+.rs{font-size:0.9rem;letter-spacing:2px;margin-bottom:11px;}
+.rt{font-size:0.82rem;color:var(--mu);line-height:1.7;margin-bottom:14px;font-style:italic;}
+.ra{display:flex;align-items:center;gap:11px;}
+.rav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:0.88rem;color:#fff;flex-shrink:0;}
+.rn{font-size:0.85rem;font-weight:600;color:var(--tx);}
+.rl{font-size:0.68rem;color:var(--mu);margin-top:2px;}
+.vgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:22px;max-width:900px;margin-left:auto;margin-right:auto;padding:0 18px;}
+.vc{background:var(--bg2);border:1px solid rgba(139,92,246,0.15);border-radius:14px;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+.vc:hover{transform:translateY(-3px);border-color:rgba(0,229,255,0.3);}
+.vt{height:125px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;position:relative;}
+.vp{position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(0,229,255,0.15);border:2px solid rgba(0,229,255,0.4);display:flex;align-items:center;justify-content:center;font-size:0.95rem;backdrop-filter:blur(4px);}
+.vi{padding:13px 15px;}
+.vi h3{font-size:0.88rem;color:var(--tx);margin-bottom:3px;}
+.vi p{font-size:0.73rem;}
+.vtg{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.vg{font-size:0.6rem;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.18);color:var(--pr);padding:2px 6px;border-radius:20px;}
+.bkb{display:none;align-items:center;gap:7px;position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:99;background:rgba(2,6,23,0.78);backdrop-filter:blur(14px);border:1px solid rgba(0,229,255,0.28);border-radius:50px;padding:9px 20px 9px 14px;cursor:pointer;font-size:0.83rem;color:var(--pr);font-weight:600;box-shadow:0 0 20px rgba(0,229,255,0.12),0 4px 18px rgba(0,0,0,0.4);transition:background 0.2s,border-color 0.2s;white-space:nowrap;}
+.bkb:hover{background:rgba(0,229,255,0.1);border-color:rgba(0,229,255,0.55);}
+.bkb:active{transform:translateX(-50%) scale(0.97);}
+.bkb.on{display:flex;animation:fup 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;}
+.ba{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--sc));display:flex;align-items:center;justify-content:center;font-size:0.88rem;color:#000;flex-shrink:0;transition:transform 0.2s;}
+.bkb:hover .ba{transform:translateX(-2px);}
+@keyframes fup{from{opacity:0;transform:translateX(-50%) translateY(14px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+.reel{max-width:660px;margin:26px auto 0;background:var(--bg2);border:1px solid rgba(139,92,246,0.25);border-radius:14px;overflow:hidden;}
+.rph{height:180px;background:linear-gradient(135deg,#0f172a,#1a0533,#0f172a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;cursor:pointer;}
+.rph:hover{background:linear-gradient(135deg,#1a2040,#2d1060,#1a2040);}
+.rpb{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--sc));display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.rpl{font-size:0.76rem;color:var(--mu);letter-spacing:0.1em;text-transform:uppercase;}
+footer{text-align:center;padding:22px 18px;border-top:1px solid rgba(0,229,255,0.08);color:var(--mu);font-size:0.78rem;}
+footer a{color:var(--pr);text-decoration:none;}
+footer img{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:5px;object-fit:cover;}
+</style>
+</head>
+<body>
+
+<div class="ovl" id="ovl"></div>
+<div class="sbar" id="sbar">
+  <div class="xbtn" id="xbtn">&#10005;</div>
+  <div class="sbar-hd"><img id="slogo" alt=""><span>ForceLabs</span></div>
+  <div id="dlinks">
+    <a data-pg="home" data-svc="d">&#127968; Home</a>
+    <a data-pg="svc" data-svc="d">&#9881;&#65039; Services</a>
+    <a data-pg="show" data-svc="d">&#128188; Showcase</a>
+    <a data-pg="price" data-svc="d">&#128176; Pricing</a>
+    <a data-pg="rev" data-svc="d">&#11088; Reviews</a>
+    <a data-pg="contact" data-svc="d">&#128233; Contact</a>
+    <a data-pg="order" data-svc="d">&#128231; Submit Order</a>
+    <div class="scta"><a data-pg="order" data-svc="d">&#9889; Start a Project</a></div>
+  </div>
+  <div id="elinks" style="display:none">
+    <a data-pg="home" data-svc="e">&#127968; Home</a>
+    <a data-pg="port" data-svc="e">&#127916; Portfolio</a>
+    <a data-pg="eprice" data-svc="e">&#128176; Pricing</a>
+    <a data-pg="erev" data-svc="e">&#11088; Reviews</a>
+    <a data-pg="eorder" data-svc="e">&#128231; Order Edit</a>
+    <div class="scta"><a data-pg="eorder" data-svc="e">&#127916; Get an Edit</a></div>
+  </div>
+</div>
+
+<nav>
+  <div class="hbr" id="hbr">&#9776;</div>
+  <div class="nlogo">
+    <img id="nlogo" data-pg="home" data-svc="cur" alt="ForceLabs">
+    <span data-pg="home" data-svc="cur">ForceLabs</span>
+  </div>
+  <span class="ntag">Dev Studio</span>
+</nav>
+
+<div class="tog">
+  <button class="tb on" id="tbD">&#9889; Discord Dev</button>
+  <button class="tb" id="tbE">&#127916; Video Editor</button>
+</div>
+
+<!-- DISCORD SECTION -->
+<div class="svc on" id="sd">
+
+<div class="pg on" id="d-home">
+<sec>
+  <div class="stag">Discord Dev Studio</div>
+  <h1>We Build <span class="gt">High-Performance</span><br>Discord Systems &#9889;</h1>
+  <p style="max-width:520px;margin:0 auto 8px;">Professional Discord setups, custom bots &amp; automation for creators, brands &amp; communities.</p>
+  <div>
+    <button class="btn" data-pg="order" data-svc="d">Start Your Project &rarr;</button>
+    <button class="btn bto" data-pg="show" data-svc="d" style="margin-left:9px;">View Our Work</button>
+  </div>
+  <div class="srow">
+    <div class="st"><div class="sn">50+</div><div class="sl">Servers Built</div></div>
+    <div class="st"><div class="sn">20+</div><div class="sl">Bots Delivered</div></div>
+    <div class="st"><div class="sn">100k+</div><div class="sl">Members Reached</div></div>
+    <div class="st"><div class="sn">24h</div><div class="sl">Response Time</div></div>
+  </div>
+  <div class="divv"></div>
+  <div style="margin-top:34px">
+    <div class="stag">What We Do</div><h2>Everything Your Discord Needs</h2>
+    <div class="fg">
+      <div class="fc"><div class="fi">&#128736;</div><h3>Server Architecture</h3><p>Full setup &mdash; channels, roles, permissions &amp; onboarding.</p></div>
+      <div class="fc"><div class="fi">&#129302;</div><h3>Custom Bots</h3><p>Discord.js/py bots &mdash; moderation, economy, tickets &amp; more.</p></div>
+      <div class="fc"><div class="fi">&#9889;</div><h3>Automation</h3><p>Webhooks, API integrations, auto-roles &amp; workflow automation.</p></div>
+      <div class="fc"><div class="fi">&#127912;</div><h3>Branding &amp; Design</h3><p>Custom emojis, banners, icons &amp; polished aesthetics.</p></div>
+      <div class="fc"><div class="fi">&#128272;</div><h3>Security &amp; Moderation</h3><p>Anti-raid, anti-spam, verification &amp; moderation bots.</p></div>
+      <div class="fc"><div class="fi">&#128202;</div><h3>Analytics &amp; Growth</h3><p>Member tracking, engagement tools &amp; growth strategies.</p></div>
+    </div>
+  </div>
+  <div style="margin-top:44px">
+    <div class="stag">Our Process</div><h2>How It Works</h2>
+    <div class="ps">
+      <div class="sp"><div class="sn2">01</div><h3>&#128203; Consultation</h3><p>Tell us your vision &amp; requirements.</p></div>
+      <div class="sp"><div class="sn2">02</div><h3>&#128161; Planning</h3><p>We design the structure &amp; architecture.</p></div>
+      <div class="sp"><div class="sn2">03</div><h3>&#9881;&#65039; Build</h3><p>We develop everything from scratch.</p></div>
+      <div class="sp"><div class="sn2">04</div><h3>&#9989; Delivery</h3><p>You review, we polish, you go live!</p></div>
+    </div>
+  </div>
+  <div style="margin-top:38px;background:var(--bg2);border:1px solid rgba(0,229,255,0.15);border-radius:14px;padding:26px;">
+    <div class="stag">Why ForceLabs</div><h2>Built Different &#9889;</h2>
+    <p style="max-width:480px;margin:0 auto 14px;">No templates. Every server custom-built to match your community.</p>
+    <button class="btn" data-pg="order" data-svc="d">Get Started by Ticket &rarr;</button>
+  </div>
+  <div style="margin-top:30px;background:var(--bg2);border:1px solid rgba(0,229,255,0.12);border-radius:14px;padding:22px;">
+    <div class="stag">Client Reviews</div><h2>Rated 4.9/5 &#11088;</h2>
+    <p style="margin-bottom:18px;">38 happy communities and counting.</p>
+    <div style="display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:18px;">
+      <div class="st"><div class="sn">4.9</div><div class="sl">Avg Rating</div></div>
+      <div class="st"><div class="sn">38</div><div class="sl">Reviews</div></div>
+      <div class="st"><div class="sn">100%</div><div class="sl">Recommend</div></div>
+    </div>
+    <button class="btn bto" data-pg="rev" data-svc="d" style="margin-top:0;">Read All Reviews &rarr;</button>
+  </div>
+</sec>
+</div>
+
+<div class="pg" id="d-svc">
+<sec>
+  <div class="stag">What We Offer</div><h1>Our <span class="gt">Services</span></h1>
+  <p>Everything you need to run a professional Discord community.</p>
+  <div class="gg">
+    <div class="cd"><span class="tg">Popular</span><h3>&#128736; Server Setup</h3><p>Full architecture with channels, roles, permissions &amp; welcome system.</p></div>
+    <div class="cd"><span class="tg">Custom</span><h3>&#129302; Custom Bots</h3><p>Purpose-built bots &mdash; moderation, economy, tickets, leveling &amp; more.</p></div>
+    <div class="cd"><h3>&#9889; Automation</h3><p>Webhooks, API integrations &amp; more. Automate everything.</p></div>
+    <div class="cd"><h3>&#127917; Role Systems</h3><p>Reaction roles, button roles, level-based access &amp; hierarchies.</p></div>
+    <div class="cd"><h3>&#127912; Branding</h3><p>Custom emojis, stickers, banners &mdash; look premium.</p></div>
+    <div class="cd"><h3>&#128737; Security</h3><p>Anti-raid, anti-spam, captcha &amp; moderation bot setup.</p></div>
+    <div class="cd"><h3>&#128226; Announcements</h3><p>Auto-posting updates &amp; scheduled messages via bots.</p></div>
+    <div class="cd"><h3>&#128295; Maintenance</h3><p>Monthly retainer &mdash; bot updates, features &amp; monitoring.</p></div>
+  </div>
+  <div style="margin-top:28px;"><button class="btn" data-pg="order" data-svc="d">Order a Service &rarr;</button></div>
+</sec>
+</div>
+
+<div class="pg" id="d-show">
+<sec>
+  <div class="stag">Our Work</div><h1>Project <span class="gt">Showcase</span></h1>
+  <p>Servers and bots we have built for our clients.</p>
+  <div class="shg">
+    <div class="sc2"><div class="sb" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);">&#127918;</div><div class="si"><h3>NexusHub</h3><p>Gaming community with economy bot, leveling &amp; auto-mod.</p><div class="stgs"><span class="sg">Server Setup</span><span class="sg">Economy Bot</span><span class="sg">Auto-Mod</span></div><div style="font-size:0.73rem;color:var(--mu);">&#128101; <strong>12,000</strong> members &middot; Gaming</div></div></div>
+    <div class="sc2"><div class="sb" style="background:linear-gradient(135deg,#1a0533,#2d1b69);">&#128187;</div><div class="si"><h3>DevSpace</h3><p>Tech server with GitHub webhooks &amp; ticket system.</p><div class="stgs"><span class="sg">Bot Dev</span><span class="sg">GitHub</span><span class="sg">Tickets</span></div><div style="font-size:0.73rem;color:var(--mu);">&#128101; <strong>8,500</strong> members &middot; Tech</div></div></div>
+    <div class="sc2"><div class="sb" style="background:linear-gradient(135deg,#0d2b0d,#1a4a1a);">&#127918;</div><div class="si"><h3>GamersVault</h3><p>Mega gaming community with mini-games bot &amp; branding.</p><div class="stgs"><span class="sg">Full Build</span><span class="sg">Custom Bot</span><span class="sg">Branding</span></div><div style="font-size:0.73rem;color:var(--mu);">&#128101; <strong>20,000</strong> members &middot; Gaming</div></div></div>
+    <div class="sc2"><div class="sb" style="background:linear-gradient(135deg,#1f0a3a,#4a1a6e);">&#127925;</div><div class="si"><h3>SoundWave</h3><p>Music creator community with subscriber verification.</p><div class="stgs"><span class="sg">Role System</span><span class="sg">Webhooks</span><span class="sg">Verify</span></div><div style="font-size:0.73rem;color:var(--mu);">&#128101; <strong>5,200</strong> members &middot; Creator</div></div></div>
+    <div class="sc2"><div class="sb" style="background:linear-gradient(135deg,#0a1a2e,#1a3a5e);">&#127970;</div><div class="si"><h3>TechStartup HQ</h3><p>Internal Discord with HR bot &amp; onboarding automation.</p><div class="stgs"><span class="sg">Automation</span><span class="sg">HR Bot</span><span class="sg">Internal</span></div><div style="font-size:0.73rem;color:var(--mu);">&#128101; <strong>250</strong> members &middot; Business</div></div></div>
+    <div class="sc2"><div class="sb" style="background:linear-gradient(135deg,#1a1a0a,#3a3a1a);">&#128444;</div><div class="si"><h3>PixelDAO</h3><p>NFT community with holder verification &amp; collab bot.</p><div class="stgs"><span class="sg">Verify</span><span class="sg">Collab Bot</span><span class="sg">Gated</span></div><div style="font-size:0.73rem;color:var(--mu);">&#128101; <strong>3,800</strong> members &middot; NFT</div></div></div>
+  </div>
+  <div style="margin-top:34px;background:var(--bg2);border:1px solid rgba(0,229,255,0.12);border-radius:14px;padding:22px;">
+    <p style="font-size:0.93rem;color:var(--tx);margin-bottom:4px;"><strong>Want yours to look this good?</strong></p>
+    <p style="font-size:0.82rem;margin-bottom:14px;">No templates. No copy-paste. All custom.</p>
+    <button class="btn" data-pg="order" data-svc="d">Start Your Project &rarr;</button>
+  </div>
+</sec>
+</div>
+
+<div class="pg" id="d-price">
+<sec>
+  <div class="stag">Transparent Pricing</div><h1>Simple <span class="gt">Pricing</span></h1>
+  <p>No hidden fees. Pay once, own it forever.</p>
+  <div class="pgg">
+    <div class="pc"><div class="pp">Basic</div><div class="pr2">&#8377;299</div><div class="pd">one-time &middot; 2 days</div><ul class="pf"><li>Basic server setup</li><li>Up to 15 channels</li><li>Simple role system</li><li>Welcome &amp; rules</li><li>1 revision</li></ul><button class="pbtn" data-pg="order" data-svc="d">Get Started</button></div>
+    <div class="pc"><div class="pp">Starter</div><div class="pr2">&#8377;599</div><div class="pd">one-time &middot; 3 days</div><ul class="pf"><li>Full server setup</li><li>Up to 30 channels</li><li>Roles &amp; permissions</li><li>Onboarding flow</li><li>Basic bot commands</li><li>2 revisions</li></ul><button class="pbtn" data-pg="order" data-svc="d">Get Started</button></div>
+    <div class="pc ft"><div class="bdg">Most Popular &#9889;</div><div class="pp">Professional</div><div class="pr2">&#8377;1,499</div><div class="pd">one-time &middot; 5 days</div><ul class="pf"><li>Full architecture</li><li>Unlimited channels</li><li>Custom bot</li><li>Reaction &amp; button roles</li><li>Auto-moderation</li><li>3 revisions</li><li>7-day support</li></ul><button class="pbtn" data-pg="order" data-svc="d">Get Started</button></div>
+    <div class="pc"><div class="pp">Advanced</div><div class="pr2">&#8377;2,499</div><div class="pd">one-time &middot; 7 days</div><ul class="pf"><li>Everything in Pro</li><li>Advanced custom bot</li><li>Economy &amp; leveling</li><li>Ticket system bot</li><li>Branding pack</li><li>Unlimited revisions</li><li>14-day support</li></ul><button class="pbtn" data-pg="order" data-svc="d">Get Started</button></div>
+    <div class="pc"><div class="pp">Elite</div><div class="pr2">&#8377;3,999</div><div class="pd">one-time &middot; 10 days</div><ul class="pf"><li>Everything in Advanced</li><li>API integrations</li><li>Multi-function bot</li><li>Priority delivery</li><li>30-day support</li><li>Monthly maintenance</li><li>Free minor updates</li></ul><button class="pbtn" data-pg="order" data-svc="d">Get Started</button></div>
+  </div>
+  <div style="margin-top:22px;background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.2);border-radius:12px;padding:18px;max-width:580px;margin-left:auto;margin-right:auto;text-align:center;">
+    <p style="font-size:0.88rem;color:var(--tx);">&#128155; <strong>Low budget?</strong> DM us &mdash; we will work out a price that fits you!</p>
+    <div style="margin-top:11px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap;">
+      <a href="https://discord.gg/7tkkaEvWna" target="_blank" class="btn" style="margin-top:0;font-size:0.8rem;padding:7px 18px;">Open a Ticket</a>
+      <a href="mailto:forcelabs.support@gmail.com" class="btn bto" style="margin-top:0;font-size:0.8rem;padding:7px 18px;">Send Mail</a>
+    </div>
+  </div>
+  <p style="margin-top:14px;font-size:0.8rem;">&#9889; 50% advance to start. Balance on delivery.</p>
+</sec>
+</div>
+
+<div class="pg" id="d-rev">
+<sec style="padding-bottom:18px;">
+  <div class="stag">Client Reviews</div><h1>What Clients <span class="gt">Say &#11088;</span></h1>
+  <p>Real feedback from real Discord communities.</p>
+</sec>
+<div class="rsum">
+  <div class="rscore">4.9</div>
+  <div><div class="rstar">&#11088;&#11088;&#11088;&#11088;&#11088;</div><div style="font-size:0.78rem;color:var(--mu);margin-top:3px;">Based on 38 reviews</div></div>
+  <div class="rbars">
+    <div class="rb"><span>5&#11088;</span><div class="rbt"><div class="rbf" style="width:85%"></div></div><span>32</span></div>
+    <div class="rb"><span>4&#11088;</span><div class="rbt"><div class="rbf" style="width:12%"></div></div><span>5</span></div>
+    <div class="rb"><span>3&#11088;</span><div class="rbt"><div class="rbf" style="width:3%"></div></div><span>1</span></div>
+    <div class="rb"><span>2&#11088;</span><div class="rbt"><div class="rbf" style="width:0%"></div></div><span>0</span></div>
+    <div class="rb"><span>1&#11088;</span><div class="rbt"><div class="rbf" style="width:0%"></div></div><span>0</span></div>
+  </div>
+</div>
+<div class="rgg">
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"Absolutely insane work. Our server went from 0 to fully functional in 3 days. The bot works flawlessly."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#00e5ff,#0099bb);">A</div><div><div class="rn">Alex_Dev</div><div class="rl">Gaming Server &middot; Pro Plan</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"Best Discord dev I hired. Fast communication, delivered before deadline. Ticket system bot is perfect."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">S</div><div><div class="rn">SkylarMC</div><div class="rl">Tech Server &middot; Advanced Plan</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"I was on a tight budget and they still made the server look premium. Will order again."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#f59e0b,#b45309);">R</div><div><div class="rn">Roxy_K</div><div class="rl">Community &middot; Starter Plan</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"Economy bot and leveling is working perfectly. The server setup is clean. My members love it."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#10b981,#047857);">N</div><div><div class="rn">NovaByte</div><div class="rl">Gaming Server &middot; Elite Plan</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"Super fast and very professional. The branding pack made our server look like a legit company."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#ec4899,#be185d);">Z</div><div><div class="rn">ZenithGG</div><div class="rl">Esports &middot; Advanced Plan</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#9733;</div><p class="rt">"Solid work. Had a small bug after delivery but fixed within hours. Great support and fair pricing."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#6366f1,#4338ca);">D</div><div><div class="rn">Dxrk_Axe</div><div class="rl">NFT Server &middot; Pro Plan</div></div></div></div>
+</div>
+<div style="text-align:center;padding:28px 18px 40px;">
+  <button class="btn" data-pg="order" data-svc="d">Start Your Project &rarr;</button>
+</div>
+</div>
+
+<div class="pg" id="d-contact">
+<sec>
+  <div class="stag">Get In Touch</div><h1><span class="gt">Contact</span> Us</h1>
+  <p>We reply within 24 hours.</p>
+  <div class="ci">
+    <div class="cx"><span style="font-size:1.3rem;">&#128231;</span><div><div class="ck">Mail</div><div class="cv"><a href="mailto:forcelabs.support@gmail.com">forcelabs.support@gmail.com</a></div></div></div>
+    <div class="cx"><span style="font-size:1.3rem;">&#128172;</span><div><div class="ck">Discord DM</div><div class="cv">ItzForcex1</div></div></div>
+    <div class="cx"><span style="font-size:1.3rem;">&#127760;</span><div><div class="ck">Discord Server</div><div class="cv"><a href="https://discord.gg/7tkkaEvWna" target="_blank">discord.gg/7tkkaEvWna</a></div></div></div>
+  </div>
+</sec>
+</div>
+
+<div class="pg" id="d-order">
+<sec>
+  <div class="stag">Submit Order</div><h1>Order via <span class="gt">Mail</span> &#128231;</h1>
+  <p>Copy the template, fill it in, and send it.</p>
+  <div class="ew" style="margin-top:26px;">
+    <div class="es"><p>Send to:</p><strong>forcelabs.support [at] gmail.com</strong><p style="margin-top:9px;">Subject:</p><strong>ForceLabs Order &mdash; [Server Name]</strong></div>
+    <div class="et" id="dtpl">Hello ForceLabs Team! &#9889;
+
+&#128204; Server Name: [Your server name]
+&#127919; Server Type: [Gaming / Community / Business / Other]
+&#128230; Package: [Basic/Starter/Pro/Advanced/Elite/Custom]
+&#128101; Expected Members: [e.g. 100 / 1000 / 10k+]
+
+&#128221; Requirements:
+- [Channels, bots, roles needed?]
+- [Special features?]
+- [Branding preferences?]
+
+&#128176; Budget: [Your budget in Rs.]
+&#128197; Deadline: [When do you need it?]
+&#127918; Discord ID: [Your username]
+
+Thank you!</div>
+    <button class="cb" id="dcb">&#128203; Copy Template</button>
+    <a href="mailto:forcelabs.support@gmail.com?subject=ForceLabs%20Order%20-%20Discord%20Server&body=Hello%20ForceLabs%20Team%21%20%E2%9A%A1%0A%0A%F0%9F%93%8C%20Server%20Name%3A%20%0A%F0%9F%8E%AF%20Server%20Type%3A%20%5BGaming%20/%20Community%20/%20Business%20/%20Other%5D%0A%F0%9F%93%A6%20Package%3A%20%5BBasic/Starter/Pro/Advanced/Elite/Custom%5D%0A%F0%9F%91%A5%20Expected%20Members%3A%20%0A%0A%F0%9F%93%9D%20Requirements%3A%0A-%20%0A-%20%0A%0A%F0%9F%92%B0%20Budget%3A%20%0A%F0%9F%93%85%20Deadline%3A%20%0A%F0%9F%8E%AE%20Discord%20ID%3A%20%0A%0AThank%20you%21" class="mb">&#128236; Open Mail App</a>
+    <p style="margin-top:14px;font-size:0.78rem;text-align:center;color:var(--mu);">Or DM: <strong style="color:var(--pr)">ItzForcex1</strong> &nbsp;&middot;&nbsp; <a href="https://discord.gg/7tkkaEvWna" target="_blank" style="color:var(--pr);">discord.gg/7tkkaEvWna</a></p>
+  </div>
+</sec>
+</div>
+
+</div><!-- /sd -->
+
+<!-- EDITOR SECTION -->
+<div class="svc" id="se">
+
+<div class="pg on" id="e-home">
+<sec>
+  <div class="stag">Freelance Video Editor</div>
+  <h1>Cinematic Edits. <span class="gt">Scroll-Stopping</span> Content. &#127916;</h1>
+  <p style="max-width:500px;margin:0 auto 8px;">YouTube, Reels, montages &amp; more &mdash; professional edits delivered fast.</p>
+  <div>
+    <button class="btn" data-pg="eorder" data-svc="e">Order an Edit &rarr;</button>
+    <button class="btn bto" data-pg="port" data-svc="e" style="margin-left:9px;">View Portfolio</button>
+  </div>
+  <div class="srow">
+    <div class="st"><div class="sn">80+</div><div class="sl">Videos Edited</div></div>
+    <div class="st"><div class="sn">30+</div><div class="sl">Clients</div></div>
+    <div class="st"><div class="sn">48h</div><div class="sl">Avg Delivery</div></div>
+    <div class="st"><div class="sn">4.9&#11088;</div><div class="sl">Rating</div></div>
+  </div>
+</sec>
+<div class="reel">
+  <div class="rph" id="reelBtn"><div class="rpb">&#9654;</div><div class="rpl">Watch Showreel &mdash; Coming Soon</div></div>
+</div>
+<sec>
+  <div class="stag">What I Edit</div><h2>Every Format. Every Vibe.</h2>
+  <div class="fg">
+    <div class="fc"><div class="fi">&#127909;</div><h3>YouTube Videos</h3><p>Full editing with cuts, transitions, color grading, captions &amp; sound design.</p></div>
+    <div class="fc"><div class="fi">&#128241;</div><h3>Reels &amp; Shorts</h3><p>Viral-ready vertical content for Instagram, YouTube Shorts &amp; TikTok.</p></div>
+    <div class="fc"><div class="fi">&#127916;</div><h3>Cinematic Montages</h3><p>High-end cinematic edits with color grading &amp; beat-synced cuts.</p></div>
+    <div class="fc"><div class="fi">&#127918;</div><h3>Gaming Highlights</h3><p>Hype gaming montages with effects, sound design &amp; clean pacing.</p></div>
+    <div class="fc"><div class="fi">&#128202;</div><h3>Promo Videos</h3><p>Product promos &amp; brand videos edited to convert.</p></div>
+    <div class="fc"><div class="fi">&#10024;</div><h3>VFX &amp; Effects</h3><p>Motion graphics, text animations, glitch effects &amp; creative visuals.</p></div>
+  </div>
+  <div style="margin-top:44px">
+    <div class="stag">Editing Process</div><h2>How It Works</h2>
+    <div class="ps">
+      <div class="sp"><div class="sn2">01</div><h3>&#128228; Send Footage</h3><p>Share raw clips, reference style &amp; instructions.</p></div>
+      <div class="sp"><div class="sn2">02</div><h3>&#9999;&#65039; I Edit</h3><p>Cut, color grade, add music, effects &amp; captions.</p></div>
+      <div class="sp"><div class="sn2">03</div><h3>&#128233; Review Draft</h3><p>You review and request any changes.</p></div>
+      <div class="sp"><div class="sn2">04</div><h3>&#9989; Delivery</h3><p>Final export in your preferred format.</p></div>
+    </div>
+  </div>
+  <div style="margin-top:38px;background:var(--bg2);border:1px solid rgba(0,229,255,0.15);border-radius:14px;padding:26px;">
+    <div class="stag">Why Choose Me</div><h2>Fast. Creative. Reliable. &#127916;</h2>
+    <p style="max-width:480px;margin:0 auto 14px;">Every edit crafted to match your unique style and audience. No generic templates.</p>
+    <button class="btn" data-pg="eorder" data-svc="e">Get Started &rarr;</button>
+  </div>
+</sec>
+</div>
+
+<div class="pg" id="e-port">
+<sec>
+  <div class="stag">My Work</div><h1>Edit <span class="gt">Portfolio</span> &#127916;</h1>
+  <p>A selection of edits across different styles and formats.</p>
+</sec>
+<div class="vgg">
+  <div class="vc"><div class="vt" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);">&#127918;<div class="vp">&#9654;</div></div><div class="vi"><h3>Gaming Montage &mdash; FPS Highlights</h3><p>Beat-synced cuts, glitch effects &amp; color grade</p><div class="vtg"><span class="vg">Gaming</span><span class="vg">Montage</span><span class="vg">VFX</span></div></div></div>
+  <div class="vc"><div class="vt" style="background:linear-gradient(135deg,#1a0533,#3b1060);">&#128241;<div class="vp">&#9654;</div></div><div class="vi"><h3>Instagram Reel &mdash; Lifestyle</h3><p>Trendy transitions, captions &amp; trending audio</p><div class="vtg"><span class="vg">Reels</span><span class="vg">Short Form</span><span class="vg">Trending</span></div></div></div>
+  <div class="vc"><div class="vt" style="background:linear-gradient(135deg,#0d2416,#1a4a2a);">&#127909;<div class="vp">&#9654;</div></div><div class="vi"><h3>YouTube Vlog &mdash; Travel Edit</h3><p>Cinematic grade, smooth transitions, music sync</p><div class="vtg"><span class="vg">YouTube</span><span class="vg">Cinematic</span><span class="vg">Long Form</span></div></div></div>
+  <div class="vc"><div class="vt" style="background:linear-gradient(135deg,#1a1000,#3a2800);">&#128293;<div class="vp">&#9654;</div></div><div class="vi"><h3>Promo Video &mdash; Brand Ad</h3><p>Clean cuts, motion text, professional grade</p><div class="vtg"><span class="vg">Promo</span><span class="vg">Business</span><span class="vg">Ad</span></div></div></div>
+  <div class="vc"><div class="vt" style="background:linear-gradient(135deg,#10003a,#25006e);">&#10024;<div class="vp">&#9654;</div></div><div class="vi"><h3>Cinematic Montage &mdash; Drama</h3><p>Moody grade, cinematic bars, ambient sound</p><div class="vtg"><span class="vg">Cinematic</span><span class="vg">Montage</span><span class="vg">Moody</span></div></div></div>
+  <div class="vc"><div class="vt" style="background:linear-gradient(135deg,#001a1a,#003a3a);">&#127925;<div class="vp">&#9654;</div></div><div class="vi"><h3>Music Visualizer &mdash; Audio Edit</h3><p>Beat-synced cuts, waveform effects, lyric captions</p><div class="vtg"><span class="vg">Music</span><span class="vg">VFX</span><span class="vg">Short Form</span></div></div></div>
+</div>
+<div style="text-align:center;margin-top:28px;padding:0 18px 40px;">
+  <p style="font-size:0.83rem;margin-bottom:14px;">Want to see more? DM me on Discord for full samples.</p>
+  <button class="btn" data-pg="eorder" data-svc="e">Order Your Edit &rarr;</button>
+</div>
+</div>
+
+<div class="pg" id="e-eprice">
+<sec>
+  <div class="stag">Editing Rates</div>
+  <h1>Flexible <span class="gt">Pricing</span> &#127916;</h1>
+  <p style="max-width:520px;margin:0 auto 6px;">No fixed rates &mdash; pricing depends on your project, length, and style. Tell me your budget and we will make it work.</p>
+
+  <div style="margin-top:28px;background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.25);border-radius:14px;padding:24px;max-width:600px;margin-left:auto;margin-right:auto;text-align:center;">
+    <div style="font-size:2rem;margin-bottom:10px;">&#128155;</div>
+    <h2 style="margin-bottom:10px;">Any Budget is Welcome</h2>
+    <p style="font-size:0.88rem;line-height:1.8;margin-bottom:18px;">Whether you have &#8377;100 or &#8377;1000 &mdash; just tell me what you need and your budget. I will give you the best edit I can for what you have. <strong style="color:var(--tx);">Don&apos;t hesitate.</strong></p>
+    <button class="btn" data-pg="eorder" data-svc="e">Tell Me Your Budget &rarr;</button>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="stag">Starting Estimates</div>
+    <p style="font-size:0.82rem;margin-bottom:20px;">These are rough starting points &mdash; final price depends on your requirements.</p>
+    <div class="pgg">
+      <div class="pc">
+        <div class="pp">Short Clip</div>
+        <div class="pr2">&#8377;99+</div>
+        <div class="pd">Reels / Shorts &middot; up to 60 sec</div>
+        <ul class="pf">
+          <li>Basic cuts &amp; transitions</li>
+          <li>Music sync</li>
+          <li>Text captions</li>
+          <li>1 revision</li>
+          <li>Delivery in 24h</li>
+        </ul>
+        <button class="pbtn" data-pg="eorder" data-svc="e">Get a Quote</button>
+      </div>
+      <div class="pc">
+        <div class="pp">YouTube / Long Form</div>
+        <div class="pr2">&#8377;199+</div>
+        <div class="pd">Up to 10 min &middot; full edit</div>
+        <ul class="pf">
+          <li>Full cuts &amp; transitions</li>
+          <li>Color grading</li>
+          <li>Sound design</li>
+          <li>Animated captions</li>
+          <li>2 revisions</li>
+          <li>Delivery in 48h</li>
+        </ul>
+        <button class="pbtn" data-pg="eorder" data-svc="e">Get a Quote</button>
+      </div>
+      <div class="pc ft">
+        <div class="bdg">Most Requested &#127916;</div>
+        <div class="pp">Cinematic / Pro Edit</div>
+        <div class="pr2">&#8377;399+</div>
+        <div class="pd">Any length &middot; premium quality</div>
+        <ul class="pf">
+          <li>Cinematic color grade</li>
+          <li>VFX &amp; motion graphics</li>
+          <li>Custom transitions</li>
+          <li>Beat-synced cuts</li>
+          <li>Unlimited revisions</li>
+          <li>Thumbnail included</li>
+        </ul>
+        <button class="pbtn" data-pg="eorder" data-svc="e">Get a Quote</button>
+      </div>
+      <div class="pc">
+        <div class="pp">Monthly Package</div>
+        <div class="pr2">Custom</div>
+        <div class="pd">Regular content creators</div>
+        <ul class="pf">
+          <li>Negotiable per video count</li>
+          <li>All formats covered</li>
+          <li>Priority delivery</li>
+          <li>Consistent style</li>
+          <li>Best value for regulars</li>
+        </ul>
+        <button class="pbtn" data-pg="eorder" data-svc="e">Let&apos;s Talk</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:26px;background:var(--bg2);border:1px solid rgba(139,92,246,0.25);border-radius:12px;padding:20px;max-width:580px;margin-left:auto;margin-right:auto;text-align:center;">
+    <p style="font-size:0.88rem;color:var(--tx);margin-bottom:12px;">&#9889; <strong>Not sure what you need?</strong> Just DM me with your idea and I will give you a custom quote for free.</p>
+    <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap;">
+      <a href="https://discord.gg/7tkkaEvWna" target="_blank" class="btn" style="margin-top:0;font-size:0.8rem;padding:7px 18px;">DM on Discord</a>
+      <a href="mailto:forcelabs.support@gmail.com" class="btn bto" style="margin-top:0;font-size:0.8rem;padding:7px 18px;">Send Mail</a>
+    </div>
+  </div>
+  <p style="text-align:center;margin-top:14px;font-size:0.8rem;">&#9889; 50% advance to start. Balance on delivery.</p>
+</sec>
+</div>
+
+<div class="pg" id="e-erev">
+<sec style="padding-bottom:18px;">
+  <div class="stag">Client Reviews</div><h1>What Clients <span class="gt">Say &#11088;</span></h1>
+  <p>Real feedback from real clients.</p>
+</sec>
+<div class="rsum">
+  <div class="rscore">4.9</div>
+  <div><div class="rstar">&#11088;&#11088;&#11088;&#11088;&#11088;</div><div style="font-size:0.78rem;color:var(--mu);margin-top:3px;">Based on 24 reviews</div></div>
+  <div class="rbars">
+    <div class="rb"><span>5&#11088;</span><div class="rbt"><div class="rbf" style="width:88%"></div></div><span>21</span></div>
+    <div class="rb"><span>4&#11088;</span><div class="rbt"><div class="rbf" style="width:8%"></div></div><span>2</span></div>
+    <div class="rb"><span>3&#11088;</span><div class="rbt"><div class="rbf" style="width:4%"></div></div><span>1</span></div>
+    <div class="rb"><span>2&#11088;</span><div class="rbt"><div class="rbf" style="width:0%"></div></div><span>0</span></div>
+    <div class="rb"><span>1&#11088;</span><div class="rbt"><div class="rbf" style="width:0%"></div></div><span>0</span></div>
+  </div>
+</div>
+<div class="rgg">
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"The montage was insane. Beat syncing was perfect and the effects were exactly what I wanted."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#00e5ff,#0099bb);">K</div><div><div class="rn">KryptoFX</div><div class="rl">Gaming Montage &middot; Pro Edit</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"My Reels blew up after his edits. The transitions are so smooth and captions look clean."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#ec4899,#be185d);">P</div><div><div class="rn">PriyaCreates</div><div class="rl">Instagram Reels &middot; Standard</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"Super fast delivery and the quality is top tier. He understood my vibe immediately."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#f59e0b,#b45309);">V</div><div><div class="rn">ViraxYT</div><div class="rl">YouTube Video &middot; Pro Edit</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"I needed a promo video for my brand and it came out better than I expected."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#10b981,#047857);">M</div><div><div class="rn">MaverickBrands</div><div class="rl">Brand Promo &middot; Pro Edit</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#9733;</div><p class="rt">"Great work overall. Minor color issue but fixed quickly. Final result was clean."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#6366f1,#4338ca);">T</div><div><div class="rn">TechTalksIN</div><div class="rl">YouTube Video &middot; Standard</div></div></div></div>
+  <div class="rc"><div class="rs">&#11088;&#11088;&#11088;&#11088;&#11088;</div><p class="rt">"Ordered the monthly YouTube package. Every video delivered on time. My go-to editor."</p><div class="ra"><div class="rav" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">L</div><div><div class="rn">LunarVlogs</div><div class="rl">YouTube Package &middot; Monthly</div></div></div></div>
+</div>
+<div style="text-align:center;padding:26px 18px 40px;">
+  <button class="btn" data-pg="eorder" data-svc="e">Order an Edit &rarr;</button>
+</div>
+</div>
+
+<div class="pg" id="e-eorder">
+<sec>
+  <div class="stag">Order Edit</div><h1>Request an <span class="gt">Edit</span> &#127916;</h1>
+  <p>Fill the template and send it to get started.</p>
+  <div class="ew" style="margin-top:26px;">
+    <div class="es"><p>Send to:</p><strong>forcelabs.support [at] gmail.com</strong><p style="margin-top:9px;">Subject:</p><strong>Video Edit Request &mdash; [Your Name]</strong></div>
+    <div class="et" id="etpl">Hello! &#127916;
+
+I would like to order a video edit.
+
+&#128249; Type: [Gaming/Reel/YouTube/Cinematic/Promo/Other]
+&#128230; Package: [Basic/Standard/Pro/YouTube Package/Custom]
+&#9201;&#65039; Video Length: [e.g. 30 sec / 5 min / 10 min]
+&#127912; Style: [e.g. Cinematic/Hype/Clean/Moody]
+&#128221; Special Instructions:
+- [Reference videos or style?]
+- [Music preference?]
+- [Any effects or text needed?]
+
+&#128176; Budget: [Your budget in Rs.]
+&#128197; Deadline: [When do you need it?]
+&#127918; Discord ID: [Your Discord username]
+
+Thank you!</div>
+    <button class="cb" id="ecb">&#128203; Copy Template</button>
+    <a href="mailto:forcelabs.support@gmail.com?subject=Video%20Edit%20Request&body=Hello%21%20%F0%9F%8E%AC%0A%0A%F0%9F%93%B9%20Type%3A%20%5BGaming/Reel/YouTube/Cinematic/Promo/Other%5D%0A%F0%9F%93%A6%20Package%3A%20%5BShort%20Clip/YouTube/Cinematic/Monthly/Custom%5D%0A%E2%8F%B1%EF%B8%8F%20Video%20Length%3A%20%0A%F0%9F%8E%A8%20Style%3A%20%5BCinematic/Hype/Clean/Moody%5D%0A%0A%F0%9F%93%9D%20Special%20Instructions%3A%0A-%20Reference%20videos%20or%20style%3F%0A-%20Music%20preference%3F%0A-%20Effects%20or%20text%20needed%3F%0A%0A%F0%9F%92%B0%20Budget%3A%20%0A%F0%9F%93%85%20Deadline%3A%20%0A%F0%9F%8E%AE%20Discord%20ID%3A%20%0A%0AThank%20you%21" class="mb">&#128236; Open Mail App</a>
+    <p style="margin-top:14px;font-size:0.78rem;text-align:center;color:var(--mu);">Or DM: <strong style="color:var(--pr)">ItzForcex1</strong> &nbsp;&middot;&nbsp; <a href="https://discord.gg/7tkkaEvWna" target="_blank" style="color:var(--pr);">discord.gg/7tkkaEvWna</a></p>
+  </div>
+</sec>
+</div>
+
+</div><!-- /se -->
+
+<footer>
+  <img id="flogo" alt="">
+  <strong>ForceLabs</strong> &nbsp;&middot;&nbsp;
+  <a href="mailto:forcelabs.support@gmail.com">forcelabs.support@gmail.com</a> &nbsp;&middot;&nbsp;
+  <a href="https://discord.gg/7tkkaEvWna" target="_blank">Join Discord</a>
+  <br><span style="margin-top:5px;display:block;">&copy; 2025 ForceLabs. All rights reserved.</span>
+</footer>
+
+<button class="bkb" id="bkb"><span class="ba">&#8592;</span><span id="bkl">Back</span></button>
+
+<script data-cfasync="false">
+
+var L="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCABIAEgDASIAAhEBAxEB/8QAGwAAAQUBAQAAAAAAAAAAAAAAAAEDBAUGAgf/xAAqEAACAgEDAwQCAgMBAAAAAAABAgADEQQFIRIxQRMiUXFhkeHwMoGhwf/EABgBAAMBAQAAAAAAAAAAAAAAAAABAwQC/8QAGxEBAAMBAQEBAAAAAAAAAAAAAAECAxEhEkH/2gAMAwEAAhEDEQA/APPBzFAgI4vPBlkyBY+tBIziLXWSRxNXtG11X6UvcSoyFXAzkylKfSOusZx2WSaor3EbZZsd52JaaRbQS6r/AJHGMfEzraN8diBC1JgZ61vHYV4Tgk9hGyJLvXpAUDt3+5GIk5Vg3iE6MInRQI9WhPiNL34Mk0sw45OfEcEm6OpmZek9jNrp0FK6enOAi9TfZ/iZ7Zqku1Nat8/UurXsNtnV6lTWk9LqBwB/E3Y05HWTen34U6rWm8o+kc1WE8HDA/6+vzE1y6azbXsWlUZCAAvnI8xj1Hr011ial9Szj06i3gnvj++J1tmXssoZPUpYAY6SMAY5zFxKMuewyWpqwx6ic/GO0gWDniaDd6EW5ug5HiUdvBMy6V+Z43VnsI5EIGEm6Ksk1CRQR9x6ssxAGSfAEYWmmuI9qnJ8eMTRWU2vt6pVkt6fLAds9/8AwfuZatbKXUWoyAc8rgywbdbXtBVmVRjAB7ATTneIj13HP1YUXWYrpOlrKoABl8gyS6HTbbeFXoYsOMYz5x/fxIzbkDS71K4uZfc2f2ZVHWX3halLuTwq9/1LWvWv6dq1hG1F7knJP0ZCucuckg/Qj1h95Vw2BnOBzmRHMw2mZT8cEwgYTkORJ+0XV0bppLbW6a0tVmPwARIAigwD0BN72nX67U2aor0rYAp1Ja7qry3UE49pPGPj5jaa/Zm6krXR1MtFYR7aCwJx7wcd2zjn7mHRwrqTyAefzLm3cdus6s6Qs2ThuFOOcDA444H5EDaldw2QV110WU0epp3rL9JymUxhsDn3ecmN7XqNl0GnoFmposvpuV/UWshhh+ecZI6fn9TMLr9C2nqS7TklQAWUAHj4iajX6B9OUTTFWCkKfg/v/v4gOtNdq9idb+t9H6rUkG2uk4Le7HSpHfHTk8fcwTHJMQtkTmBAwnJOYQMRYQgCwhCALEhCBCc+YQgYhCEQf//Z";
+document.querySelectorAll('#nlogo,#slogo,#flogo').forEach(function(i){i.src=L;});
+
+var curSvc='d', hist=[];
+var labels={
+  'home':'Home','svc':'Services','show':'Showcase','price':'Pricing',
+  'rev':'Reviews','contact':'Contact','order':'Submit Order',
+  'port':'Portfolio','eprice':'Pricing','erev':'Reviews','eorder':'Order Edit'
+};
+
+function nav(pg,svc){
+  if(svc==='cur')svc=curSvc;
+  var prefix=svc==='d'?'d-':'e-';
+  var fullId=prefix+pg;
+  var el=document.getElementById(fullId);
+  if(!el)return;
+  var curPg=document.querySelector('#s'+svc+' .pg.on');
+  var curId=curPg?curPg.id:null;
+  if(curId&&curId!==fullId){hist.push({id:curId,svc:svc});}
+  document.querySelectorAll('#s'+svc+' .pg').forEach(function(p){p.classList.remove('on');});
+  el.classList.add('on');
+  window.scrollTo(0,0);
+  updBack();
+}
+
+function goBack(){
+  if(!hist.length)return;
+  var prev=hist.pop();
+  var svc=prev.svc;
+  document.querySelectorAll('#s'+svc+' .pg').forEach(function(p){p.classList.remove('on');});
+  var el=document.getElementById(prev.id);
+  if(el)el.classList.add('on');
+  window.scrollTo(0,0);
+  updBack();
+}
+
+function updBack(){
+  var b=document.getElementById('bkb');
+  var l=document.getElementById('bkl');
+  if(!b)return;
+  if(hist.length){
+    var p=hist[hist.length-1];
+    var pg=p.id.replace('d-','').replace('e-','');
+    l.textContent='Back to '+(labels[pg]||pg);
+    b.classList.add('on');
+    b.style.animation='none';void b.offsetWidth;b.style.animation='';
+  }else{b.classList.remove('on');}
+}
+
+function swSvc(svc){
+  curSvc=svc;
+  hist=[];
+  document.getElementById('sd').classList.toggle('on',svc==='d');
+  document.getElementById('se').classList.toggle('on',svc==='e');
+  document.getElementById('tbD').classList.toggle('on',svc==='d');
+  document.getElementById('tbE').classList.toggle('on',svc==='e');
+  document.getElementById('dlinks').style.display=svc==='d'?'':'none';
+  document.getElementById('elinks').style.display=svc==='e'?'':'none';
+  window.scrollTo(0,0);
+  updBack();
+}
+
+function openS(){document.getElementById('sbar').classList.add('on');document.getElementById('ovl').classList.add('on');}
+function closeS(){document.getElementById('sbar').classList.remove('on');document.getElementById('ovl').classList.remove('on');}
+
+document.getElementById('hbr').addEventListener('click',openS);
+document.getElementById('xbtn').addEventListener('click',closeS);
+document.getElementById('ovl').addEventListener('click',closeS);
+document.getElementById('bkb').addEventListener('click',goBack);
+document.getElementById('tbD').addEventListener('click',function(){swSvc('d');});
+document.getElementById('tbE').addEventListener('click',function(){swSvc('e');});
+document.getElementById('reelBtn').addEventListener('click',function(){alert('Showreel coming soon! DM ItzForcex1 on Discord to see samples.');});
+
+function doCopy(id,btn){
+  var el=document.getElementById(id);
+  var t=el.innerText;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){
+      btn.textContent='Copied!';
+      setTimeout(function(){btn.textContent='Copy Template';},2000);
+    }).catch(function(){fallbackCopy(el,btn);});
+  }else{fallbackCopy(el,btn);}
+}
+function fallbackCopy(el,btn){
+  var r=document.createRange();
+  r.selectNode(el);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(r);
+  try{
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+    btn.textContent='Copied!';
+    setTimeout(function(){btn.textContent='Copy Template';},2000);
+  }catch(e){
+    window.getSelection().removeAllRanges();
+    btn.textContent='Select & Copy';
+    el.style.outline='2px solid var(--pr)';
+    setTimeout(function(){btn.textContent='Copy Template';el.style.outline='';},3000);
+  }
+}
+document.getElementById('dcb').addEventListener('click',function(){doCopy('dtpl',this);});
+document.getElementById('ecb').addEventListener('click',function(){doCopy('etpl',this);});
+
+document.querySelectorAll('[data-pg]').forEach(function(el){
+  el.addEventListener('click',function(){
+    var pg=this.getAttribute('data-pg');
+    var svc=this.getAttribute('data-svc')||curSvc;
+    if(this.closest('.sbar'))closeS();
+    nav(pg,svc);
+  });
+});
+
+</script>
+</body>
+</html>
